@@ -2,7 +2,7 @@ import typer
 
 from ...runtime.answers import state_directory
 from .. import interactive
-from ..common.runner import errors
+from ..common.runner import errors, valid_settings
 
 
 def shell() -> None:
@@ -15,6 +15,10 @@ def shell() -> None:
     from typer.main import get_command
 
     from ..app import app
-    from ..shell import Shell
+    from ..shell import Shell, ShellCompleter
+    from ..shell.values import Values, bootstrapped
 
-    Shell(get_command(app), history=state_directory() / "shell_history").run()
+    root = get_command(app)
+    values = Values(bootstrapped(valid_settings()))
+    history = state_directory() / "shell_history"
+    Shell(root, history=history, completer=ShellCompleter(root, values)).run()

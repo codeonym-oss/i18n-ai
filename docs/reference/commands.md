@@ -19,8 +19,10 @@ opens the palette (`>` commands, `@` locales, `#` files). See [Getting started](
 
 Every command at a prompt, without its `i18n-ai` prefix, run in this process so each starts at
 once: `scan locales/en -t fr`, then `generate locales/en -t fr --dry-run`. `Tab` completes the
-commands, their options and an option's choices, with their help beside them; `→` takes the grey
-suggestion from history. `help` lists the commands (`help generate` for one), `clear` clears the
+commands, their options and an option's choices, with their help beside them, and the values
+after them: paths, locale codes with their names (`-t fr,d` completes the last one), presets,
+providers, and after `-m openai:` the provider's models (its recommended ones when its API cannot
+be reached). `→` takes the grey suggestion from history. `help` lists the commands (`help generate` for one), `clear` clears the
 screen, `exit` or `Ctrl+D` leaves, `Ctrl+C` clears the line. A command that fails ends, not the
 shell. History is kept in i18n-ai's state directory (`shell_history`). It needs a terminal.
 

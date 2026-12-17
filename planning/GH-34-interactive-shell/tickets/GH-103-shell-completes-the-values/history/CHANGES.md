@@ -1,3 +1,4 @@
 - 2026-12-17: drafted by the story's global pass.
 - 2026-12-17: tracked as GH-103 (#103).
 - 2026-12-17: ticket pass: decision 001 (values as the queries give them), impl.md written; status planned.
+- 2026-12-17: built; in review.
