@@ -25,6 +25,8 @@ fallbacks. When there are some, a banner leads to their review.
 
 The sidebar has three sections: **Home** (`Ctrl+O`), **Run** (`Ctrl+N`) and **Review** (`v`),
 where the fallbacks are edited, retried or accepted; `b` leaves it for the section you came from.
+Under **Manage**, **Providers** lists every provider with its package and its API key, and the
+highlighted one's models: `i` installs it, `k` saves a key in the system keyring, `x` removes it.
 A project with several trees has a switcher at the top right: it picks the tree Home, the review
 and a new run are on; a run going keeps its own.
 

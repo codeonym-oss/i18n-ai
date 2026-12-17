@@ -20,7 +20,10 @@ SECTIONS = {
     "home": ("⌂", "Home", "home", "primary"),
     "run": ("▶", "Run", "new_run", "secondary"),
     "review": ("◐", "Review", "review", "warning"),
+    "providers": ("◎", "Providers", "providers", "secondary"),
 }
+# The sidebar's second group, as v2 draws it: the sections that manage i18n-ai itself
+MANAGE = ("providers",)
 WIDE = 120  # columns, from which the sidebar shows its labels
 SMALLEST = (80, 24)
 
@@ -49,11 +52,13 @@ class Sidebar(OptionList):
     def _show(self) -> None:
         options = []
         for name, (glyph, label, _, _) in SECTIONS.items():
+            if name == MANAGE[0]:
+                options.append(Option("" if self.narrow else "MANAGE", id="manage", disabled=True))
             badge = str(self._fallbacks) if name == "review" and self._fallbacks else ""
             prompt = glyph if self.narrow else f"{glyph}  {label:<12}{badge:>4}"
             options.append(Option(prompt, id=name))
         self.set_options(options)
-        self.highlighted = list(SECTIONS).index(self._section)
+        self.highlighted = self.get_option_index(self._section)
 
     @on(OptionList.OptionSelected)
     async def _picked(self, event: OptionList.OptionSelected) -> None:

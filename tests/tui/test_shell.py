@@ -52,6 +52,8 @@ async def test_a_wide_terminal_shows_the_sidebars_labels(isolated: Path) -> None
             ["⌂", "Home"],
             ["▶", "Run"],
             ["◐", "Review"],
+            ["MANAGE"],
+            ["◎", "Providers"],
         ]
         assert screen.query_one("#body").display
         assert not screen.query_one("#notice").display
@@ -65,7 +67,7 @@ async def test_a_narrow_terminal_turns_the_sidebar_into_a_rail(isolated: Path) -
 
         assert isinstance(screen, ShellScreen)
         assert screen.has_class("-narrow")
-        assert sidebar(screen) == ["⌂", "▶", "◐"]
+        assert sidebar(screen) == ["⌂", "▶", "◐", "", "◎"]  # a gap before Manage
         assert screen.query_one("#sidebar").region.width <= 6
 
 

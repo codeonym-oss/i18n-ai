@@ -1,0 +1,2 @@
+- 2026-12-17: grilled (decisions 001–004, self-answered as the person asked), drafted the story and its three tickets.
+- 2026-12-17: tracked as GH-112 (#112), tickets: 113 114 115.

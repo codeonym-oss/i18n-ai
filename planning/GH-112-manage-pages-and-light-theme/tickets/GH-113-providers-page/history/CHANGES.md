@@ -1,0 +1,3 @@
+- 2026-12-17: drafted by the story's global pass.
+- 2026-12-17: tracked as GH-113 (#113).
+- 2026-12-17: ticket pass: impl.md written; building on feat/113-providers-page.
