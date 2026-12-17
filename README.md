@@ -70,6 +70,7 @@ i18n-ai generate locales/en -t fr -t pt-BR -m anthropic:claude-sonnet-4-5
 i18n-ai generate messages/en.json -t ja -m ollama:qwen2.5:14b --dry-run
 i18n-ai generate locales -s en -t de --include "auth/*" --exclude "legacy/*" -y
 i18n-ai providers list | models openai | install ollama | check openai:gpt-4.1-mini
+i18n-ai history                                  # the runs made here, newest first
 ```
 
 | Option | |

@@ -1,6 +1,7 @@
 import logging
 from collections import Counter
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
 from mediary.cqrs import CommandHandler, command_handler
@@ -31,8 +32,12 @@ from .....ports.locale import (
     IFallbackRecord,
     ILocaleStore,
     ILocaleTreeScanner,
+    IRunHistory,
     ITranslationEngine,
     RecordedFallback,
+    RunFile,
+    RunKind,
+    RunRecord,
 )
 from .....ports.progress import (
     FileDropped,
@@ -56,7 +61,8 @@ logger = logging.getLogger(__name__)
 class GenerateLocalesCommandHandler(CommandHandler[GenerateLocalesCommand, GenerationReceipt]):
     """Generate the targets: the files that qualify go to the engine, and each translation is
     written as soon as it comes back, so a long run keeps what it has done. The fallbacks are
-    recorded beside the targets, and the next run translates them again."""
+    recorded beside the targets, and the next run translates them again; the run goes to the
+    history."""
 
     def __init__(
         self,
@@ -66,6 +72,7 @@ class GenerateLocalesCommandHandler(CommandHandler[GenerateLocalesCommand, Gener
         providers: IProviderCatalog,
         progress: IGenerationProgress,
         fallbacks: IFallbackRecord,
+        history: IRunHistory,
     ) -> None:
         self._scanner = scanner
         self._store = store
@@ -73,6 +80,7 @@ class GenerateLocalesCommandHandler(CommandHandler[GenerateLocalesCommand, Gener
         self._providers = providers
         self._progress = progress
         self._fallbacks = fallbacks
+        self._history = history
 
     async def handle(self, command: GenerateLocalesCommand) -> GenerationReceipt:
         options = command.options
@@ -149,6 +157,7 @@ class GenerateLocalesCommandHandler(CommandHandler[GenerateLocalesCommand, Gener
             syntax=tree.syntax,
             skip=skip,
         )
+        started = datetime.now(UTC)
         self._progress.on(RunStarted(sum(len(wanted(file)) for file in qualified)))
         written: set[tuple[PurePosixPath, str | None]] = set()
         entries: list[RecordedFallback] = []
@@ -208,6 +217,19 @@ class GenerateLocalesCommandHandler(CommandHandler[GenerateLocalesCommand, Gener
             ]
             if Counter(kept + entries) != Counter(recorded):
                 await self._fallbacks.write(directory, tuple(kept + entries))
+            await self._history.append(
+                RunRecord(
+                    kind=RunKind.GENERATE,
+                    started=started,
+                    finished=datetime.now(UTC),
+                    tree=str(command.tree.path),
+                    source=tree.source.value,
+                    targets=tuple(target.value for target in targets),
+                    model=model.spec,
+                    files=tuple(RunFile.of(result) for result in results),
+                    fallbacks=len(entries),
+                )
+            )
             self._progress.on(RunFinished())
 
         return GenerationReceipt(model=model.spec, results=tuple(results))

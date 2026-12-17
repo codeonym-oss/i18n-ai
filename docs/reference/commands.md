@@ -63,6 +63,14 @@ Every preset: its library, the packages and files it is detected from, where it 
 locales, their format and placeholders. The one the working directory uses is marked, and said
 with where its locales are. See [Your framework](../guide/frameworks.md).
 
+## `i18n-ai history [--limit N]`
+
+The runs made in the working directory, newest first: when, generation or retry, the targets
+and the model, what became of the files, the messages translated, the fallbacks left and how
+long it took. Every run is kept, from the commands, the shell or the TUI; a `--dry-run` runs
+nothing and is not. `--limit` (`-n`) shows that many (20). The runs are kept in the state
+directory, under `runs/`, the last 200 per project.
+
 ## `i18n-ai providers`
 
 | Command | |
@@ -100,7 +108,7 @@ At a terminal, a missing provider is asked for. A key is looked up in the enviro
 | `I18N_AI_BATCH_SIZE`, `I18N_AI_CONCURRENCY`, `I18N_AI_MAX_ATTEMPTS` | The defaults of those options. |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OLLAMA_HOST`, … | The provider's own settings. A key set here wins over the one in the keyring. |
 | `PYTHON_KEYRING_BACKEND` | `keyring`'s own: the keyring to use, e.g. `keyring.backends.fail.Keyring` for none. |
-| `I18N_AI_STATE_DIR` | Where the interactive mode remembers its answers. Default: `~/.local/state/i18n-ai`, `~/Library/Application Support/i18n-ai` or `%LOCALAPPDATA%\i18n-ai`. |
+| `I18N_AI_STATE_DIR` | Where the interactive mode remembers its answers, and the runs are kept (`runs/`). Default: `~/.local/state/i18n-ai`, `~/Library/Application Support/i18n-ai` or `%LOCALAPPDATA%\i18n-ai`. |
 | `CI` | When true, nothing is asked, as with `--no-input`. |
 
 A `.env` in the working directory is read first, without overriding the environment.
