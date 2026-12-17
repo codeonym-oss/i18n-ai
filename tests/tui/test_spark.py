@@ -1,6 +1,5 @@
 """The sparkline and the time since a run, as Home shows them."""
 
-import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -33,14 +32,8 @@ def test_a_recent_time_is_counted(since: timedelta, shown: str) -> None:
 
 
 def test_an_older_time_is_named() -> None:
-    """Days are counted in the local time, UTC here."""
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setenv("TZ", "UTC")
-        time.tzset()
-        try:
-            assert ago(NOW - timedelta(days=1, hours=1), NOW) == "yesterday"
-            assert ago(NOW - timedelta(days=3), NOW) == "Mon"
-            assert ago(NOW - timedelta(days=50), NOW) == "Oct 28"
-        finally:
-            patch.undo()
-            time.tzset()
+    """Days are counted in the local time: a Thursday afternoon there."""
+    now = datetime(2026, 12, 17, 15, 0).astimezone()
+    assert ago(now - timedelta(days=1, hours=1), now) == "yesterday"
+    assert ago(now - timedelta(days=3), now) == "Mon"
+    assert ago(now - timedelta(days=50), now) == "Oct 28"

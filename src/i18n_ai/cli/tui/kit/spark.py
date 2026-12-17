@@ -27,4 +27,5 @@ def ago(when: datetime, now: datetime) -> str:
         return "yesterday"
     if days < 7:
         return when.astimezone().strftime("%a")
-    return when.astimezone().strftime("%b %-d")
+    local = when.astimezone()
+    return f"{local:%b} {local.day}"  # not %-d, which Windows does not know
