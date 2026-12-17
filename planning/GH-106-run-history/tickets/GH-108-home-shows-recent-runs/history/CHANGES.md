@@ -2,3 +2,4 @@
 - 2026-12-17: tracked as GH-108 (#108).
 - 2026-12-17: ticket pass: decision 001, impl.md written; status planned.
 - 2026-12-17: building on feat/108-home-shows-recent-runs; decisions 002 (runs keep the tree's root) and 003 (FALLBACKS says what the last run left, superseding 001's delta).
+- 2026-12-17: done, merged in #118.

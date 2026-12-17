@@ -37,7 +37,7 @@ from i18n_ai.domain.exports.provider import ModelSpec
 from i18n_ai.infra.adapters.filesystem import JsonLinesRunHistory
 from i18n_ai.runtime.answers import state_directory
 from i18n_ai.runtime.config import GenerationConfig
-from i18n_ai.runtime.settings import Settings
+from i18n_ai.runtime.settings import GENERATION, Settings
 from support.fakes import FakeGateway, FakeModel
 
 # The snapshot fixture: an app, its size, and what to do before the picture
@@ -45,7 +45,15 @@ type Snap = Callable[..., Awaitable[None]]
 
 
 def tui(project: Path, model: str | None = None, attempts: int = 3) -> I18nAiApp:
-    settings = Settings(generation=GenerationConfig(model=model, max_attempts=attempts))
+    """The app with the model and attempts given as if set in the environment."""
+    settings = Settings(
+        generation=GenerationConfig(model=model, max_attempts=attempts),
+        sources={
+            **dict.fromkeys(GENERATION, "default"),
+            **({"model": "environment"} if model else {}),
+            **({"max_attempts": "environment"} if attempts != 3 else {}),
+        },
+    )
     return I18nAiApp(settings, project)
 
 

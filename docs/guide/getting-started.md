@@ -29,7 +29,10 @@ where the fallbacks are edited, retried or accepted; `b` leaves it for the secti
 Under **Manage**, **Providers** lists every provider with its package and its API key, and the
 highlighted one's models: `i` installs it, `k` saves a key in the system keyring, `x` removes it. **History** lists the
 runs made in the project, newest first, with the highlighted one's files and what became of each;
-Home's **Recent runs** card leads there.
+Home's **Recent runs** card leads there. **Settings** shows the run defaults (model, batch size,
+concurrency, attempts), each with where it came from (the environment, the project's `.env`, or
+i18n-ai's default) and the `I18N_AI_*` variable that sets it; the theme, to pick; and the
+directory where i18n-ai keeps what it remembers.
 A project with several trees has a switcher at the top right: it picks the tree Home, the review
 and a new run are on; a run going keeps its own.
 
@@ -85,7 +88,8 @@ targets; single cells have no option of their own, so the receipt says when the 
 `Ctrl+P` opens the palette: the commands, the tree's locales and its files, each with its key.
 `>` keeps the commands, `@` the locales and `#` the files; the rest is searched. A locale starts a
 run into it, a file shows its coverage on Home.
-**Theme: light** (or dark) there switches the colours, and i18n-ai remembers the choice;
+**Theme: light** (or dark) there, or the theme on **Settings**, switches the colours, and i18n-ai
+remembers the choice;
 `I18N_AI_THEME` picks one for a session.
 
 The review lists the tree's fallbacks; beside the list, the one under the cursor: its source, the

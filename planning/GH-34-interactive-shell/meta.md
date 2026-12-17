@@ -3,7 +3,7 @@ kind: story
 title: An interactive shell: every command at a prompt, with completion
 key: GH-34
 parent:
-status: tracked
+status: done
 branch:
 tracker-url: https://github.com/codeonym-oss/i18n-ai/issues/34
 mr:

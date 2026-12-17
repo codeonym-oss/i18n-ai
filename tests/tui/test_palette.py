@@ -109,6 +109,7 @@ async def test_the_palette_offers_the_apps_commands_the_trees_locales_and_files(
             "Review",
             "Providers",
             "History",
+            "Settings",
             "Theme: light",
             "Quit",
             "GO TO",

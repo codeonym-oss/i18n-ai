@@ -22,9 +22,10 @@ SECTIONS = {
     "review": ("◐", "Review", "review", "warning"),
     "providers": ("◎", "Providers", "providers", "secondary"),
     "history": ("↺", "History", "history", "secondary"),
+    "settings": ("≡", "Settings", "settings", "secondary"),
 }
 # The sidebar's second group, as v2 draws it: the sections that manage i18n-ai itself
-MANAGE = ("providers", "history")
+MANAGE = ("providers", "history", "settings")
 WIDE = 120  # columns, from which the sidebar shows its labels
 SMALLEST = (80, 24)
 
