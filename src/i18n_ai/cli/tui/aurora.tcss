@@ -33,7 +33,9 @@ ShellScreen.-small #notice { display: block; }
 .card.-accent { border: round $primary 50%; border-title-color: $primary; }
 .kpi { width: 1fr; }
 .kpi-label { color: $text-muted; text-style: bold; }
-.kpi-value { text-style: bold; }
+.kpi-figure { height: 1; }
+.kpi-value { width: auto; text-style: bold; }
+.kpi-trend { width: 1fr; margin-left: 2; color: $primary; text-align: right; }
 .kpi-value.-warning { color: $warning; }
 .kpi-note { color: $text-muted; }
 

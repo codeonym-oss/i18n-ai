@@ -1,7 +1,9 @@
 """The TUI driven with Textual's pilot: the app, waiting on it, and the setup filled in."""
 
+import shutil
 import time
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +17,10 @@ from i18n_ai.application.exports.locale import (
     GenerateLocalesCommand,
     GenerationOptions,
     ProgressEvent,
+    ResultStatus,
+    RunFile,
+    RunKind,
+    RunRecord,
     ScanLocaleTreeQuery,
 )
 from i18n_ai.application.ports.locale import TreeRequest
@@ -28,6 +34,8 @@ from i18n_ai.di.container import build_container
 from i18n_ai.di.messaging import build_mediator
 from i18n_ai.domain.exports.locale import LocaleCode
 from i18n_ai.domain.exports.provider import ModelSpec
+from i18n_ai.infra.adapters.filesystem import JsonLinesRunHistory
+from i18n_ai.runtime.answers import state_directory
 from i18n_ai.runtime.config import GenerationConfig
 from i18n_ai.runtime.settings import Settings
 from support.fakes import FakeGateway, FakeModel
@@ -193,3 +201,41 @@ async def fallen(project: Path, gateway: FakeGateway, *keys: str) -> None:
     await container.close()
     gateway.broken_first = set()
     gateway.batches.clear()
+
+
+def a_run(
+    ago: timedelta,
+    *statuses: ResultStatus,
+    targets: tuple[str, ...] = ("fr",),
+    translated: int = 10,
+    fallbacks: int = 0,
+    kind: RunKind = RunKind.GENERATE,
+    took: timedelta = timedelta(seconds=42),
+) -> RunRecord:
+    """A run of the i18next example's tree that ended `ago`, a file per status (one written
+    when none is given), each with `translated` messages."""
+    finished = datetime.now(UTC) - ago
+    files = tuple(
+        RunFile(f"common-{index}.json", targets[0], status, translated)
+        for index, status in enumerate(statuses or (ResultStatus.WRITTEN,))
+    )
+    return RunRecord(
+        kind,
+        finished - took,
+        finished,
+        "locales",
+        "en",
+        targets,
+        "openai:fake-model",
+        files,
+        fallbacks,
+    )
+
+
+async def ran(*runs: RunRecord) -> None:
+    """The project's history holds `runs`, oldest first, and no other."""
+    directory = state_directory() / "runs"
+    shutil.rmtree(directory, ignore_errors=True)
+    history = JsonLinesRunHistory(directory, Path.cwd())
+    for run in runs:
+        await history.append(run)

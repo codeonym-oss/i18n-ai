@@ -15,13 +15,14 @@ first time you use it, into its own environment, after asking. See [Providers](p
 
 In your project, run `i18n-ai` alone. At a terminal it opens full screen, on **Home**:
 
-![Home in the i18next example: four figures, the coverage heatmap and the fallbacks' banner](tui.svg)
+![Home in the i18next example: four figures, the coverage heatmap, the recent runs and the fallbacks' banner](tui.svg)
 
 Home shows the locale tree you ran last, else the one your i18n library keeps (see
 [Your framework](frameworks.md)), else the first found: how much of it is translated, its source's messages,
-the fallbacks it holds (messages left in their source text) and its locales. Under them, a cell
-per locale and file, shaded by the share of its messages translated, **◐** marking those with
-fallbacks. When there are some, a banner leads to their review.
+the fallbacks it holds (messages left in their source text) and its last run: how long it took,
+when, and a bar per recent run of the messages it translated. Under them, a cell per locale and
+file, shaded by the share of its messages translated, **◐** marking those with fallbacks; beside
+it, the last five runs on the tree. When there are fallbacks, a banner leads to their review.
 
 The sidebar has three sections: **Home** (`Ctrl+O`), **Run** (`Ctrl+N`) and **Review** (`v`),
 where the fallbacks are edited, retried or accepted; `b` leaves it for the section you came from.

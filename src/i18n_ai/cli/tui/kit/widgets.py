@@ -19,16 +19,28 @@ class Card(Vertical):
 
 class KpiTile(Vertical):
     """A figure in a card: what it counts, the figure, and a note under it; `tone` colours the
-    figure (`warning` for one to look at)."""
+    figure (`warning` for one to look at), and a `trend` (a sparkline) goes beside it."""
 
-    def __init__(self, label: str, value: str, note: str, tone: str = "", id: str | None = None):
+    def __init__(
+        self,
+        label: str,
+        value: str,
+        note: str,
+        tone: str = "",
+        trend: str = "",
+        id: str | None = None,
+    ):
         super().__init__(id=id, classes="card kpi")
         self._label, self._value, self._note, self._tone = label, value, note, tone
+        self._trend = trend
 
     def compose(self) -> ComposeResult:
         yield Label(self._label, classes="kpi-label")
         tone = f" -{self._tone}" if self._tone else ""
-        yield Static(escape(self._value), classes=f"kpi-value{tone}")
+        with Horizontal(classes="kpi-figure"):
+            yield Static(escape(self._value), classes=f"kpi-value{tone}")
+            if self._trend:
+                yield Static(self._trend, classes="kpi-trend", markup=False)
         yield Static(escape(self._note), classes="kpi-note")
 
 

@@ -220,13 +220,15 @@ async def test_the_switcher_moves_home_and_the_setup_but_not_a_run_going(
         switcher = home.query_one("#switcher", Select)
         assert switcher.display
         assert switcher.value == "bundle/i18n.json"
-        assert str(home.query(".kpi").last().query(Static).last().content) == "en → es"
+        locales = [str(cell.content) for cell in home.query("#heatmap Static")]
+        assert "es Spanish" in locales  # the bundle's target, as its heatmap row
 
         switcher.value = "i18next/locales"
         await settle(pilot)
 
         assert app.locale_tree == "i18next/locales"
-        assert str(home.query(".kpi").last().query(Static).last().content) == "en → fr"
+        locales = [str(cell.content) for cell in home.query("#heatmap Static")]
+        assert "fr French" in locales
         await pilot.press("ctrl+n")
         await settle(pilot)
         setup = app.screen

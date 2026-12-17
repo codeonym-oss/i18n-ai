@@ -143,7 +143,7 @@ class RetryFallbacksCommandHandler(CommandHandler[RetryFallbacksCommand, Generat
                     kind=RunKind.RETRY,
                     started=started,
                     finished=datetime.now(UTC),
-                    tree=str(command.tree.path),
+                    tree=str(tree.root),
                     source=tree.source.value,
                     targets=tuple(target.value for target in targets),
                     model=model.spec,

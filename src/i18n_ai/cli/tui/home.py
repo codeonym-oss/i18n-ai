@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from pathlib import Path
 
 from rich.markup import escape
@@ -11,32 +12,50 @@ from textual.widgets import Static
 from ...application.exports.locale import (
     FallbackView,
     ListFallbacksQuery,
+    ListRunsQuery,
+    ResultStatus,
+    RunKind,
+    RunRecord,
     ScanLocaleTreeQuery,
     ScanReport,
     TargetFileView,
 )
 from ...domain.exports.locale import LocaleCode, SourceLocaleUnknown
+from ..rendering import outcome, took
 from .aurora import HEAT
 from .kit.heat import HeatCell, percent
 from .kit.shell import ShellScreen
+from .kit.spark import ago, sparkline
 from .kit.widgets import Card, KpiTile
 from .plan import count
 from .refusals import REFUSALS
 
 NO_TREE = "No locale tree found here · ctrl+n to set one up"
 NO_SOURCE = "This tree does not tell its source locale · ctrl+n to pick it in a new run"
+RECENT = 5  # the runs listed
+TREND = 12  # the runs in the sparkline
 
 
 class HomeScreen(ShellScreen[None]):
-    """The tree at a glance, from its scan and its fallback record: four figures, how much of
-    each target file is translated, and the fallbacks waiting for a review."""
+    """The tree at a glance, from its scan, its fallback record and the runs made on it: four
+    figures, how much of each target file is translated, the recent runs, and the fallbacks
+    waiting for a review."""
 
     DEFAULT_CSS = """
     HomeScreen #home { height: auto; }
     HomeScreen #home-empty { width: 1fr; height: 1fr; content-align: center middle; }
     HomeScreen #kpis { grid-size: 4; grid-gutter: 0 1; grid-rows: auto; height: auto; }
     HomeScreen.-narrow #kpis { grid-size: 2; }
-    HomeScreen #coverage { margin-top: 1; }
+    HomeScreen #below { height: auto; }
+    HomeScreen #coverage { width: 2fr; margin-top: 1; }
+    HomeScreen #recent { width: 1fr; margin: 1 0 0 1; }
+    HomeScreen.-narrow #below { layout: vertical; }
+    HomeScreen.-narrow #coverage { width: 1fr; }
+    HomeScreen.-narrow #recent { width: 1fr; margin: 1 0 0 0; }
+    HomeScreen .run { height: 1; }
+    HomeScreen .run-title { width: 1fr; }
+    HomeScreen .run-when { width: auto; color: $text-muted; }
+    HomeScreen .run-detail { color: $text-muted; padding-left: 2; }
     HomeScreen #heatmap { grid-gutter: 0 1; grid-rows: 1; height: auto; margin-top: 1; }
     HomeScreen .heat-head { color: $text-muted; }
     HomeScreen .heat-total { text-align: right; text-style: bold; }
@@ -86,7 +105,7 @@ class HomeScreen(ShellScreen[None]):
     async def _load(self) -> None:
         request = self.shell.tree_request()
         if request is None:
-            await self._show(None, (), NO_TREE)
+            await self._show(None, (), (), NO_TREE)
             return
         mediator = self.shell.mediator
         try:
@@ -94,16 +113,21 @@ class HomeScreen(ShellScreen[None]):
             targets = tuple(LocaleCode(code) for code in first.existing if code != first.source)
             report = await mediator.send(ScanLocaleTreeQuery(request, targets))
             entries = (await mediator.send(ListFallbacksQuery(request))).entries
+            runs = _on(report, await mediator.send(ListRunsQuery()))
         except SourceLocaleUnknown:
-            await self._show(None, (), NO_SOURCE)
+            await self._show(None, (), (), NO_SOURCE)
             return
         except REFUSALS as error:
-            await self._show(None, (), error.message)
+            await self._show(None, (), (), error.message)
             return
-        await self._show(report, entries, None)
+        await self._show(report, entries, runs, None)
 
     async def _show(
-        self, report: ScanReport | None, entries: tuple[FallbackView, ...], empty: str | None
+        self,
+        report: ScanReport | None,
+        entries: tuple[FallbackView, ...],
+        runs: tuple[RunRecord, ...],
+        empty: str | None,
     ) -> None:
         self.shell.fallbacks = len(entries)
         self._empty(empty)
@@ -113,7 +137,9 @@ class HomeScreen(ShellScreen[None]):
         banner.display = bool(entries)
         if report is None:
             return
-        await home.mount_all([_figures(report, entries), _coverage(report, entries, self._lit)])
+        now = datetime.now(UTC)
+        below = Horizontal(_coverage(report, entries, self._lit), _recent(runs, now), id="below")
+        await home.mount_all([_figures(report, entries, runs, now), below])
         one = len(entries) == 1
         text = f"{count(len(entries), 'fallback')} kept {'its' if one else 'their'} source text"
         self.query_one("#banner-text", Static).update(text)
@@ -129,12 +155,24 @@ class HomeScreen(ShellScreen[None]):
         self.shell.action_review()
 
 
-def _figures(report: ScanReport, entries: tuple[FallbackView, ...]) -> Grid:
+def _on(report: ScanReport, runs: tuple[RunRecord, ...]) -> tuple[RunRecord, ...]:
+    """The runs made on the tree of `report`, newest first: a run keeps its tree's root, and
+    the runs are the project's, so a relative one is relative to where Home is too."""
+    tree = report.root.resolve()
+    return tuple(run for run in runs if Path(run.tree).resolve() == tree)
+
+
+def _figures(
+    report: ScanReport,
+    entries: tuple[FallbackView, ...],
+    runs: tuple[RunRecord, ...],
+    now: datetime,
+) -> Grid:
     cells = [cell for target in report.targets for cell in target.files]
     done = sum(cell.reusable for cell in cells)
     total = done + sum(cell.to_translate for cell in cells)
     files = report.qualified
-    codes = " ".join(target.locale for target in report.targets) or "none yet"
+    fallbacks = f"the last run left {runs[0].fallbacks}" if runs else "kept their source text"
     return Grid(
         KpiTile(
             "COVERAGE",
@@ -146,15 +184,64 @@ def _figures(report: ScanReport, entries: tuple[FallbackView, ...]) -> Grid:
             str(sum(file.messages for file in files)),
             f"in the source, {count(len(files), 'file')}",
         ),
-        KpiTile(
-            "FALLBACKS",
-            str(len(entries)),
-            "kept their source text",
-            tone="warning" if entries else "",
-        ),
-        KpiTile("LOCALES", str(len(report.targets)), f"{report.source} → {codes}"),
+        KpiTile("FALLBACKS", str(len(entries)), fallbacks, tone="warning" if entries else ""),
+        _last_run(runs, now),
         id="kpis",
     )
+
+
+def _last_run(runs: tuple[RunRecord, ...], now: datetime) -> KpiTile:
+    """How long the last run took, when, and what it did; beside it, the messages translated
+    by each of the last runs."""
+    if not runs:
+        return KpiTile("LAST RUN", "—", "no run yet · ctrl+n")
+    last = runs[0]
+    trend = sparkline([run.translated for run in reversed(runs[:TREND])])
+    note = f"{ago(last.finished, now)} · {outcome(last)}"
+    return KpiTile("LAST RUN", took(last.duration), note, trend=trend if len(runs) > 1 else "")
+
+
+def _recent(runs: tuple[RunRecord, ...], now: datetime) -> Card:
+    """The last runs: each its outcome's glyph, its targets and size, its model and outcome,
+    and how long ago it ended."""
+    rows: list[Widget] = []
+    for run in runs[:RECENT]:
+        glyph = _glyph(run)
+        title = f"{glyph} [b]{escape(_targets(run))}[/] · {escape(_size(run))}"
+        rows.append(
+            Horizontal(
+                Static(Content.from_markup(title), classes="run-title"),
+                Static(ago(run.finished, now), classes="run-when"),
+                classes="run",
+            )
+        )
+        rows.append(Static(f"{run.model} · {outcome(run)}", classes="run-detail", markup=False))
+    if not rows:
+        rows.append(Static("Runs show here · ctrl+n", classes="run-detail"))
+    card = Card(*rows, title="Recent runs", id="recent")
+    if len(runs) > RECENT:
+        card.border_subtitle = f"{len(runs)} in all"
+    return card
+
+
+def _glyph(run: RunRecord) -> str:
+    """● every file written, ◐ fallbacks or a partial file, ✕ a file failed or refused."""
+    if not run.ok:
+        return "[$error]✕[/]"
+    if run.fallbacks or run.counts()[ResultStatus.PARTIAL]:
+        return "[$warning]◐[/]"
+    return "[$success]●[/]"
+
+
+def _targets(run: RunRecord) -> str:
+    shown = " ".join(run.targets[:3])
+    return f"{shown} +{len(run.targets) - 3}" if len(run.targets) > 3 else shown
+
+
+def _size(run: RunRecord) -> str:
+    if run.kind is RunKind.RETRY:
+        return f"retry · {count(run.translated, 'message')}"
+    return count(len(run.files), "job")
 
 
 def _coverage(report: ScanReport, entries: tuple[FallbackView, ...], lit: str | None) -> Card:
