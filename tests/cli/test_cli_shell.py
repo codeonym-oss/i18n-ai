@@ -1,6 +1,7 @@
 """`i18n-ai shell`: the words of a line, the completion from the real command tree, and the loop
 running real commands in this process."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,8 @@ from i18n_ai.cli.shell.loop import EXIT
 from i18n_ai.cli.shell.words import unquote
 
 ROOT = get_command(app)
+# Typer forces colors on CI (GITHUB_ACTIONS, FORCE_COLOR): the tests read the text alone.
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 @pytest.fixture(autouse=True)
@@ -96,7 +99,7 @@ def test_offers_the_options_once_the_arguments_are_given() -> None:
 def test_runs_a_command_in_this_process(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     said: list[str] = []
     assert make_shell(said, tmp_path / "h").execute("presets") == 0
-    assert "i18next" in capsys.readouterr().out
+    assert "i18next" in ANSI.sub("", capsys.readouterr().out)
 
 
 def test_a_usage_error_comes_back_to_the_prompt(
@@ -105,7 +108,7 @@ def test_a_usage_error_comes_back_to_the_prompt(
     shell = make_shell([], tmp_path / "h")
     assert shell.execute("generate --bogus") == 2
     assert shell.execute("nope") == 2
-    assert "No such" in capsys.readouterr().err
+    assert "No such" in ANSI.sub("", capsys.readouterr().err)
 
 
 def test_a_refusal_ends_the_command_not_the_shell(tmp_path: Path) -> None:
@@ -125,7 +128,7 @@ def test_the_shell_s_own_words(tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert shell.execute("scan 'open") == 2
     assert said == ["The shell is open already.", "Can't read that line: No closing quotation."]
     assert shell.execute("i18n-ai help scan") == 0
-    assert "Usage: i18n-ai scan" in capsys.readouterr().out
+    assert "Usage: i18n-ai scan" in ANSI.sub("", capsys.readouterr().out)
 
 
 def test_reads_lines_until_exit_and_keeps_them(
@@ -136,7 +139,7 @@ def test_reads_lines_until_exit_and_keeps_them(
     with create_pipe_input() as pipe:
         pipe.send_text("presets\nexit\n")
         make_shell(said, history).run(input=pipe, output=DummyOutput())
-    assert "i18next" in capsys.readouterr().out
+    assert "i18next" in ANSI.sub("", capsys.readouterr().out)
     assert "+presets" in history.read_text().splitlines()
 
 
@@ -152,7 +155,7 @@ def test_ctrl_d_leaves(tmp_path: Path) -> None:
 def test_the_shell_needs_a_terminal() -> None:
     result = CliRunner().invoke(app, ["shell"])
     assert result.exit_code == 2
-    assert "the shell needs a terminal" in result.output
+    assert "the shell needs a terminal" in ANSI.sub("", result.output)
 
 
 def test_the_shell_opens_at_a_terminal(monkeypatch: pytest.MonkeyPatch, state: Path) -> None:
@@ -165,4 +168,4 @@ def test_the_shell_opens_at_a_terminal(monkeypatch: pytest.MonkeyPatch, state: P
 
 
 def test_the_shell_is_listed_in_the_help() -> None:
-    assert "shell" in CliRunner().invoke(app, ["--help"]).output
+    assert "shell" in ANSI.sub("", CliRunner().invoke(app, ["--help"]).output)
