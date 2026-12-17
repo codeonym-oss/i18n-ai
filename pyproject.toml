@@ -28,6 +28,8 @@ dependencies = [
     # The prompts of the interactive mode, and the providers' model lists.
     "questionary>=2.1",
     "httpx>=0.27",
+    # The shell's prompt, completion and history (already under questionary).
+    "prompt-toolkit>=3.0.50",
     # YAML locales, read and written round-trip: comments, order and quoting kept.
     "ruamel-yaml>=0.18",
     "polib>=1.2",
@@ -198,6 +200,15 @@ name = "The CLI reaches the adapters only through the container"
 type = "forbidden"
 source_modules = ["i18n_ai.cli"]
 forbidden_modules = ["i18n_ai.infra"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "shell-alone"
+name = "prompt_toolkit stays in the shell"
+type = "forbidden"
+source_modules = ["i18n_ai"]
+forbidden_modules = ["prompt_toolkit"]
+ignore_imports = ["i18n_ai.cli.shell.** -> prompt_toolkit"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
