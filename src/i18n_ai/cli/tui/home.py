@@ -22,7 +22,7 @@ from ...application.exports.locale import (
 )
 from ...domain.exports.locale import LocaleCode, SourceLocaleUnknown
 from ..rendering import outcome, took
-from .aurora import HEAT
+from .aurora import HEAT_STEPS
 from .kit.heat import HeatCell, percent
 from .kit.shell import ShellScreen
 from .kit.spark import ago, sparkline
@@ -274,7 +274,7 @@ def _coverage(report: ScanReport, entries: tuple[FallbackView, ...], lit: str | 
     grid = Grid(*cells, id="heatmap")
     grid.styles.grid_size_columns = len(files) + 2
     grid.set_styles(f"grid-columns: 16 {' '.join('1fr' for _ in files)} 9;")
-    scale = " ".join(f"[{background}]██[/]" for background, _ in HEAT)
+    scale = " ".join(f"[$heat-{step}]██[/]" for step in range(HEAT_STEPS))
     legend = Static(f"0% {scale} 100%   [$warning]◐ has fallbacks[/]", id="legend")
     layout = f"{report.source} → {count(len(report.targets), 'locale')} × "
     card = Card(grid, legend, title="Coverage", id="coverage")

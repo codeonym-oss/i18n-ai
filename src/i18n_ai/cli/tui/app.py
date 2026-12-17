@@ -26,8 +26,9 @@ from ...domain.exports.locale import LocaleCode, SourceLocaleUnknown
 from ...domain.exports.provider import ModelSpec
 from ...runtime.answers import load_answers
 from ...runtime.settings import Settings
+from ...runtime.theme import load_theme, save_theme
 from ..common.setup import generation_options, within
-from .aurora import AURORA
+from .aurora import THEMES
 from .history import HistoryScreen
 from .home import HomeScreen
 from .kit.palette import PaletteEntry, PaletteScreen
@@ -61,8 +62,10 @@ class I18nAiApp(App[None]):
 
     def __init__(self, settings: Settings, project: Path) -> None:
         super().__init__()
-        self.register_theme(AURORA)
-        self.theme = AURORA.name
+        for theme in THEMES.values():
+            self.register_theme(theme)
+        self._look = load_theme()
+        self.theme = THEMES[self._look].name
         self.project = project
         self.progress = TuiProgress()
         self.trees = Trees()
@@ -165,6 +168,12 @@ class I18nAiApp(App[None]):
     def action_new_run(self) -> None:
         self.switch_mode("run")
 
+    def action_look(self) -> None:
+        """The other theme, from now on."""
+        self._look = "light" if self._look == "dark" else "dark"
+        self.theme = THEMES[self._look].name
+        save_theme(self._look)
+
     def action_providers(self) -> None:
         self.switch_mode("providers")
 
@@ -226,6 +235,10 @@ class I18nAiApp(App[None]):
             yield PaletteEntry(
                 "Commands", "›", command.title, command.help, keys.get(action, ""), command.callback
             )
+        other = "light" if self._look == "dark" else "dark"
+        yield PaletteEntry(
+            "Commands", "◑", f"Theme: {other}", "Remembered for next time", "", self.action_look
+        )
         yield PaletteEntry("Commands", "✕", "Quit", "Leave i18n-ai", "q", self.exit)
 
     async def _places(self) -> list[PaletteEntry]:

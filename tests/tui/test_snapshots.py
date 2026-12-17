@@ -262,3 +262,25 @@ async def to_history(pilot: Pilot[None]) -> None:
 async def test_history(isolated: Path, snap: Snap, size: tuple[int, int]) -> None:
     await ran(*runs())
     await snap(tui(isolated), size, to_history)
+
+
+async def to_home(pilot: Pilot[None]) -> None:
+    """Home as it opens."""
+
+
+@pytest.mark.parametrize(
+    "step",
+    [to_home, to_targets, to_plan, to_run, to_review],
+    ids=["home", "setup", "plan", "run", "review"],
+)
+async def test_light(
+    isolated: Path,
+    snap: Snap,
+    gateway: FakeGateway,
+    monkeypatch: pytest.MonkeyPatch,
+    step: Callable[[Pilot[None]], Awaitable[None]],
+) -> None:
+    """Each screen in the light theme, with fallbacks for the plan and the review to show."""
+    monkeypatch.setenv("I18N_AI_THEME", "light")
+    await fallen(isolated, gateway, "app.welcome", "cart.total")
+    await snap(tui(isolated), (160, 45), step, notifications=step is to_run)
