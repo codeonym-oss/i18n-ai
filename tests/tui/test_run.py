@@ -273,7 +273,9 @@ async def test_the_progress_counts_messages_and_the_time(isolated: Path) -> None
 
         # 10 of auth/login.json → fr, 13 of common.json → fr and 15 of common.json → de, of 47
         assert shown(run, "#done-percent") == "80%"
-        assert shown(run, "#progress-line") == "3/4 jobs · 38/47 messages · ⟳ 1 ◐ 1 ✕ 1 · 00:42"
+        assert shown(run, "#progress-line") == (
+            "3/4 jobs · 38/47 messages · ⟳ 1 ◐ 1 ✕ 1 · 00:42 · ~10s left · 54/min"
+        )  # 38 messages in 42 s, the 9 left at 54 a minute
         status = str(run.query_one("#status-tree", Static).content)
         assert status.startswith("RUNNING · 3/4 jobs · 00:42")
         assert any(line.startswith("00:42 ✕ common.json → de\nfailed · boom") for line in feed(run))
@@ -382,3 +384,24 @@ async def test_the_run_fits_80_columns(isolated: Path) -> None:
         assert focused.locale == "ja"
         head = run.query(".column-head")[-1]
         assert head.region.x == focused.region.x  # the header scrolled with the cells
+
+
+async def test_the_progress_line_shows_the_time_left_and_the_pace(isolated: Path) -> None:
+    app = tui(isolated)
+    async with app.run_test(size=(160, 45)) as pilot:
+        await settle(pilot)
+        run, times = await scripted(pilot, "fr")
+        login = isolated / "locales/fr/auth/login.json"
+
+        await post(pilot, run, RunStarted(2), JobStarted("auth/login.json", "fr"))
+        line = str(run.query_one("#progress-line", Static).render())
+        assert "left" not in line  # no job has ended: no estimate
+
+        times.append(30.0)
+        written = FileResult("auth/login.json", "fr", login, ResultStatus.WRITTEN, 9, 0)
+        await post(pilot, run, JobDone(written))
+        line = str(run.query_one("#progress-line", Static).render())
+        # Its 10 planned messages (French adds a plural form) in 30 s: 20 a minute, and the 13
+        # of common.json left take 39 s
+        assert "~39s left" in line
+        assert "20/min" in line

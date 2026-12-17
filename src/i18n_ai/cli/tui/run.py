@@ -1,5 +1,6 @@
 import time
 from collections.abc import Callable, Iterable
+from datetime import timedelta
 
 from rich.markup import escape
 from textual.app import ComposeResult
@@ -22,11 +23,12 @@ from ...application.exports.locale import (
     ScanReport,
 )
 from ..common.setup import Planned, within
-from ..rendering import LISTED
+from ..rendering import LISTED, took
 from .kit.grid import CellGrid
 from .kit.heat import progress
 from .kit.shell import WIDE, ShellScreen
 from .kit.widgets import Card, KpiTile, RunCell
+from .pace import Pace
 from .plan import count
 from .progress import TuiProgress
 
@@ -125,6 +127,7 @@ class RunScreen(ShellScreen[None]):
         self._retries = 0
         self._outcome = {"written": 0, "partial": 0, "failed": 0}  # messages, by outcome
         self._start = clock()
+        self._pace = Pace(self._start)
         self._stopped_at: float | None = None
         self._timer: Timer | None = None
         self._again: str | None = None
@@ -218,6 +221,7 @@ class RunScreen(ShellScreen[None]):
         outcome = "partial" if state in PARTLY else state
         if outcome in self._outcome:
             self._outcome[outcome] += self._planned.get(pair, 0)
+        self._pace.record(self._clock(), sum(self._outcome.values()))
         fallbacks = len({violation.path for violation in result.failures})
         if state == "failed":
             detail = result.reason or "failed"
@@ -282,6 +286,20 @@ class RunScreen(ShellScreen[None]):
         seconds = int((self._stopped_at or self._clock()) - self._start)
         return f"{seconds // 60:02}:{seconds % 60:02}"
 
+    def _speed(self) -> str:
+        """While the run goes, the time left and the messages a minute; narrow, the time left
+        only. Ended, the receipt takes the progress card's place."""
+        if self.done:
+            return ""
+        now = self._clock()
+        left = self._pace.left(self._total, now)
+        if left is None:
+            return ""
+        speed = f" · ~{took(timedelta(seconds=left))} left"
+        if not self.has_class("-narrow"):
+            speed += f" · {self._pace.rate(now):.0f}/min"
+        return speed
+
     def _progress(self) -> None:
         """The progress card and the status line, from the jobs ended so far and the time."""
         if not self.is_mounted:
@@ -305,6 +323,7 @@ class RunScreen(ShellScreen[None]):
             f"[$warning]⟳ {self._retries}[/] [$warning]◐ {partial}[/] "
             f"[$error]✕ {states.count('failed')}[/] · {self._time()}"
         )
+        line += self._speed()
         if self.has_class("-narrow"):
             line = f"[b]{share}%[/b] · {line}"
         self.query_one("#progress-line", Static).update(Content.from_markup(line))

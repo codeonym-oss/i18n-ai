@@ -68,7 +68,8 @@ messages, the agents and the calls to the model of the cells on.
 follows its file and locale live: waiting, translating, **retry 2/3** when the model's answer
 broke a rule and goes back to it, then written, partial (with fallbacks: messages left in their
 source text), failed or ignored. Above it, the progress in messages, with the jobs, the retries,
-the partial and failed jobs and the time so far; beside it, every event as it comes, each
+the partial and failed jobs, the time so far, and, once a job has ended, the time left and the
+messages a minute at the pace of the last minute; beside it, every event as it comes, each
 fallback with its reason and each warning under its file, and `p` keeps only the problems. A
 partial or failed file, a file the model left out, and the end pop up. `Ctrl+C` stops the run:
 what is written stays.
