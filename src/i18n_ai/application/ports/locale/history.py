@@ -31,7 +31,9 @@ class RunFile:
 @dataclass(frozen=True)
 class RunRecord:
     """A run that happened: when, what it was asked, and what became of each file. `tree` is the
-    tree's path as it was given; `fallbacks` the messages it left in their source text."""
+    tree's root, as the scan found it from the path given (relative to the project, if that
+    path was), whichever folder or file of the tree was named; `fallbacks` the messages it left
+    in their source text."""
 
     kind: RunKind
     started: datetime

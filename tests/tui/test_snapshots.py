@@ -2,6 +2,7 @@
 here until `--snapshot-update` writes it again, after a look at the new SVG."""
 
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -14,12 +15,26 @@ from i18n_ai.application.exports.locale import (
     JobRetrying,
     JobStarted,
     ResultStatus,
+    RunRecord,
     RunStarted,
 )
 from i18n_ai.cli.tui.run import RunScreen
 from i18n_ai.domain.exports.locale import KeyPath, Violation, ViolationCode
 from support.fakes import FakeGateway
-from support.tui import Snap, fallen, on_cell, pick, planning, post, ready, scripted, settle, tui
+from support.tui import (
+    Snap,
+    a_run,
+    fallen,
+    on_cell,
+    pick,
+    planning,
+    post,
+    ran,
+    ready,
+    scripted,
+    settle,
+    tui,
+)
 
 SIZES = [(160, 45), (80, 24)]
 
@@ -47,9 +62,26 @@ async def test_home(isolated: Path, snap: Snap, size: tuple[int, int]) -> None:
     await snap(tui(isolated), size)
 
 
-async def test_home_with_a_fallback(isolated: Path, snap: Snap, gateway: FakeGateway) -> None:
+def runs() -> tuple[RunRecord, ...]:
+    """Four runs ending at times relative to now, all within a day: an older one would show its
+    weekday. Made when the test runs, not when it is collected, a suite taking minutes."""
+    return (
+        a_run(timedelta(hours=20), translated=4),
+        a_run(timedelta(hours=3), ResultStatus.WRITTEN, ResultStatus.FAILED, targets=("de",)),
+        a_run(timedelta(hours=2), targets=("ar", "de"), translated=12),
+        a_run(timedelta(minutes=5), translated=3, fallbacks=1, took=timedelta(seconds=67)),
+    )
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])
+async def test_home_with_a_fallback(
+    isolated: Path, snap: Snap, gateway: FakeGateway, size: tuple[int, int]
+) -> None:
+    """After runs at fixed times, the last leaving a fallback: the generation's own record
+    would take a time of its own."""
     await fallen(isolated, gateway, "app.welcome")
-    await snap(tui(isolated), (160, 45))
+    await ran(*runs())
+    await snap(tui(isolated), size)
 
 
 @pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])

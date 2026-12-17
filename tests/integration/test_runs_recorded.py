@@ -57,7 +57,7 @@ async def test_a_generation_is_recorded(examples: Path) -> None:
 
     (run,) = await send(FakeGateway(), ListRunsQuery())
     assert run.kind is RunKind.GENERATE
-    assert run.tree == str(locales / "en")
+    assert run.tree == str(locales)  # the tree's root, not the source folder named
     assert run.source == "en"
     assert run.targets == ("de",)
     assert run.model == "openai:fake-model"
