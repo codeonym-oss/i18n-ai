@@ -84,6 +84,8 @@ targets; single cells have no option of their own, so the receipt says when the 
 `Ctrl+P` opens the palette: the commands, the tree's locales and its files, each with its key.
 `>` keeps the commands, `@` the locales and `#` the files; the rest is searched. A locale starts a
 run into it, a file shows its coverage on Home.
+**Theme: light** (or dark) there switches the colours, and i18n-ai remembers the choice;
+`I18N_AI_THEME` picks one for a session.
 
 The review lists the tree's fallbacks; beside the list, the one under the cursor: its source, the
 model's last attempt with the rules it broke, its text in the file now, and the same message in

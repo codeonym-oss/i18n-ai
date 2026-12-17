@@ -117,7 +117,8 @@ At a terminal, a missing provider is asked for. A key is looked up in the enviro
 | `I18N_AI_BATCH_SIZE`, `I18N_AI_CONCURRENCY`, `I18N_AI_MAX_ATTEMPTS` | The defaults of those options. |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OLLAMA_HOST`, … | The provider's own settings. A key set here wins over the one in the keyring. |
 | `PYTHON_KEYRING_BACKEND` | `keyring`'s own: the keyring to use, e.g. `keyring.backends.fail.Keyring` for none. |
-| `I18N_AI_STATE_DIR` | Where the interactive mode remembers its answers, and the runs are kept (`runs/`). Default: `~/.local/state/i18n-ai`, `~/Library/Application Support/i18n-ai` or `%LOCALAPPDATA%\i18n-ai`. |
+| `I18N_AI_STATE_DIR` | Where the interactive mode remembers its answers, the runs are kept (`runs/`), and the full-screen app its theme (`tui.json`). Default: `~/.local/state/i18n-ai`, `~/Library/Application Support/i18n-ai` or `%LOCALAPPDATA%\i18n-ai`. |
+| `I18N_AI_THEME` | The full-screen app's theme for this session: `dark` or `light`. Default: the one picked last in its palette, else `dark`. |
 | `CI` | When true, nothing is asked, as with `--no-input`. |
 
 A `.env` in the working directory is read first, without overriding the environment.

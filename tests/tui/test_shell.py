@@ -21,18 +21,33 @@ from support.fakes import FakeGateway
 from support.tui import arrived, ended, planning, ready, settle, tui
 
 
-async def test_the_app_is_aurora_and_offers_no_other_theme(isolated: Path) -> None:
+async def test_the_app_starts_dark_and_the_palette_switches_it_for_good(isolated: Path) -> None:
+    app = tui(isolated)
+    async with app.run_test(size=(160, 45)) as pilot:
+        await settle(pilot)
+        assert app.theme == "aurora"
+
+        await pilot.press("ctrl+p")
+        await settle(pilot)
+        await pilot.press(*"theme", "enter")
+        await settle(pilot)
+        assert app.theme == "aurora-light"
+
+    again = tui(isolated)
+    async with again.run_test(size=(160, 45)) as pilot:
+        await settle(pilot)
+        assert again.theme == "aurora-light"  # remembered
+
+
+async def test_i18n_ai_theme_picks_the_theme_for_a_session(
+    isolated: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("I18N_AI_THEME", "light")
     app = tui(isolated)
     async with app.run_test(size=(160, 45)) as pilot:
         await settle(pilot)
 
-        assert app.theme == "aurora"
-        await pilot.press("ctrl+p")
-        await settle(pilot)
-        results = app.screen.query_one("#palette-results", OptionList)
-        titles = [str(results.get_option_at_index(i).prompt) for i in range(results.option_count)]
-        assert not [title for title in titles if "Theme" in title or "Keys" in title]
-        assert [title for title in titles if "Quit" in title]
+        assert app.theme == "aurora-light"
 
 
 def sidebar(screen: ShellScreen) -> list[str]:

@@ -20,9 +20,11 @@ def examples(tmp_path: Path) -> Path:
 
 @pytest.fixture(autouse=True)
 def state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
-    """The interactive mode's remembered answers, kept out of the developer's own."""
+    """The interactive mode's remembered answers, the runs and the TUI's theme, kept out of the
+    developer's own."""
     directory = tmp_path / "state"
     monkeypatch.setenv("I18N_AI_STATE_DIR", str(directory))
+    monkeypatch.delenv("I18N_AI_THEME", raising=False)
     return directory
 
 
