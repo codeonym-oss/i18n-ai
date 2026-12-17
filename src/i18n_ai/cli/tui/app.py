@@ -33,6 +33,7 @@ from .kit.palette import PaletteEntry, PaletteScreen
 from .kit.shell import SECTIONS
 from .plan import PlanScreen, count
 from .progress import TuiProgress
+from .providers import ProvidersScreen
 from .refusals import REFUSALS
 from .review import ReviewScreen
 from .run import RunScreen
@@ -41,8 +42,9 @@ from .trees import Trees, find_trees
 
 
 class I18nAiApp(App[None]):
-    """Three sections, each a mode with its own screens: Home, the tree at a glance; Run, the
-    setup, its plan and the run; Review, the fallbacks of a tree."""
+    """Four sections, each a mode with its own screens: Home, the tree at a glance; Run, the
+    setup, its plan and the run; Review, the fallbacks of a tree; Providers, the models' providers
+    and their keys."""
 
     TITLE = "i18n-ai"
     CSS_PATH = "aurora.tcss"
@@ -83,6 +85,7 @@ class I18nAiApp(App[None]):
         self.add_mode("home", HomeScreen)
         self.add_mode("run", self._setup)
         self.add_mode("review", self._plain_review)
+        self.add_mode("providers", lambda: ProvidersScreen(self._bootstrap.mediator))
         await self.switch_mode("home")
 
     def watch_locale_tree(self, tree: str | None) -> None:
@@ -159,6 +162,9 @@ class I18nAiApp(App[None]):
 
     def action_new_run(self) -> None:
         self.switch_mode("run")
+
+    def action_providers(self) -> None:
+        self.switch_mode("providers")
 
     def action_review(self) -> None:
         if self.current_mode != "review" and self.locale_tree is not None:
@@ -270,6 +276,7 @@ _SECTIONS = {
     "home": ("The tree at a glance", "ctrl+o"),
     "run": ("Set up a new run", "ctrl+n"),
     "review": ("The tree's fallbacks", "v"),
+    "providers": ("Install providers, give their keys", ""),
 }
 
 

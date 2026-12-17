@@ -205,3 +205,15 @@ async def to_palette(pilot: Pilot[None]) -> None:
 @pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])
 async def test_palette(isolated: Path, snap: Snap, size: tuple[int, int]) -> None:
     await snap(tui(isolated), size, to_palette)
+
+
+async def to_providers(pilot: Pilot[None]) -> None:
+    await pilot.press("ctrl+p")
+    await settle(pilot)
+    await pilot.press(*"providers", "enter")
+    await settle(pilot)
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])
+async def test_providers(isolated: Path, snap: Snap, size: tuple[int, int]) -> None:
+    await snap(tui(isolated), size, to_providers)

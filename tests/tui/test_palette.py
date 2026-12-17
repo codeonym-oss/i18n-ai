@@ -107,6 +107,7 @@ async def test_the_palette_offers_the_apps_commands_the_trees_locales_and_files(
             "Home",
             "Run",
             "Review",
+            "Providers",
             "Quit",
             "GO TO",
             "fr",

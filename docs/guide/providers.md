@@ -29,6 +29,9 @@ i18n-ai providers install ollama
 Installed with `uv tool install i18n-ai`, the packages go into the tool's own environment, not
 your project's.
 
+In the full-screen app, the **Providers** page does the same: it lists them with their keys and
+models, installs one with `i` and gives its key with `k`.
+
 ## Choosing a model
 
 Translation quality follows the model. Small local models are fine for a first draft and for

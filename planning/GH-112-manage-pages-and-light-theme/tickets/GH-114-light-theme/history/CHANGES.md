@@ -1,0 +1,2 @@
+- 2026-12-17: drafted by the story's global pass.
+- 2026-12-17: tracked as GH-114 (#114).
