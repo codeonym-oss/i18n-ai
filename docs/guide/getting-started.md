@@ -27,7 +27,9 @@ it, the last five runs on the tree. When there are fallbacks, a banner leads to 
 The sidebar has three sections: **Home** (`Ctrl+O`), **Run** (`Ctrl+N`) and **Review** (`v`),
 where the fallbacks are edited, retried or accepted; `b` leaves it for the section you came from.
 Under **Manage**, **Providers** lists every provider with its package and its API key, and the
-highlighted one's models: `i` installs it, `k` saves a key in the system keyring, `x` removes it.
+highlighted one's models: `i` installs it, `k` saves a key in the system keyring, `x` removes it. **History** lists the
+runs made in the project, newest first, with the highlighted one's files and what became of each;
+Home's **Recent runs** card leads there.
 A project with several trees has a switcher at the top right: it picks the tree Home, the review
 and a new run are on; a run going keeps its own.
 

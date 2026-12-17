@@ -1,3 +1,4 @@
 - 2026-12-17: drafted by the story's global pass.
 - 2026-12-17: tracked as GH-109 (#109).
 - 2026-12-17: ticket pass: impl.md written; status planned.
+- 2026-12-17: building on feat/109-history-page (stacked on #108). The detail shows how long ago a run ended, not its date and time, so the page reads at a glance and its snapshots hold.

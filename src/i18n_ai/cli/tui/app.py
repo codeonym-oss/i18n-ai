@@ -28,6 +28,7 @@ from ...runtime.answers import load_answers
 from ...runtime.settings import Settings
 from ..common.setup import generation_options, within
 from .aurora import AURORA
+from .history import HistoryScreen
 from .home import HomeScreen
 from .kit.palette import PaletteEntry, PaletteScreen
 from .kit.shell import SECTIONS
@@ -42,9 +43,9 @@ from .trees import Trees, find_trees
 
 
 class I18nAiApp(App[None]):
-    """Four sections, each a mode with its own screens: Home, the tree at a glance; Run, the
+    """Five sections, each a mode with its own screens: Home, the tree at a glance; Run, the
     setup, its plan and the run; Review, the fallbacks of a tree; Providers, the models' providers
-    and their keys."""
+    and their keys; History, the runs made in the project."""
 
     TITLE = "i18n-ai"
     CSS_PATH = "aurora.tcss"
@@ -86,6 +87,7 @@ class I18nAiApp(App[None]):
         self.add_mode("run", self._setup)
         self.add_mode("review", self._plain_review)
         self.add_mode("providers", lambda: ProvidersScreen(self._bootstrap.mediator))
+        self.add_mode("history", HistoryScreen)
         await self.switch_mode("home")
 
     def watch_locale_tree(self, tree: str | None) -> None:
@@ -165,6 +167,9 @@ class I18nAiApp(App[None]):
 
     def action_providers(self) -> None:
         self.switch_mode("providers")
+
+    def action_history(self) -> None:
+        self.switch_mode("history")
 
     def action_review(self) -> None:
         if self.current_mode != "review" and self.locale_tree is not None:
@@ -277,6 +282,7 @@ _SECTIONS = {
     "run": ("Set up a new run", "ctrl+n"),
     "review": ("The tree's fallbacks", "v"),
     "providers": ("Install providers, give their keys", ""),
+    "history": ("The runs made here", ""),
 }
 
 

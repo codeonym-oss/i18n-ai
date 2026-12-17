@@ -249,3 +249,16 @@ async def to_providers(pilot: Pilot[None]) -> None:
 @pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])
 async def test_providers(isolated: Path, snap: Snap, size: tuple[int, int]) -> None:
     await snap(tui(isolated), size, to_providers)
+
+
+async def to_history(pilot: Pilot[None]) -> None:
+    await pilot.press("ctrl+p")
+    await settle(pilot)
+    await pilot.press(*"history", "enter")
+    await settle(pilot)
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])
+async def test_history(isolated: Path, snap: Snap, size: tuple[int, int]) -> None:
+    await ran(*runs())
+    await snap(tui(isolated), size, to_history)

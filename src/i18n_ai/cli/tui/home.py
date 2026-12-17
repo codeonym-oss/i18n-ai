@@ -154,6 +154,10 @@ class HomeScreen(ShellScreen[None]):
     def _review(self) -> None:
         self.shell.action_review()
 
+    @on(events.Click, "#recent")
+    def _history(self) -> None:
+        self.shell.action_history()
+
 
 def _on(report: ScanReport, runs: tuple[RunRecord, ...]) -> tuple[RunRecord, ...]:
     """The runs made on the tree of `report`, newest first: a run keeps its tree's root, and
@@ -219,8 +223,8 @@ def _recent(runs: tuple[RunRecord, ...], now: datetime) -> Card:
     if not rows:
         rows.append(Static("Runs show here · ctrl+n", classes="run-detail"))
     card = Card(*rows, title="Recent runs", id="recent")
-    if len(runs) > RECENT:
-        card.border_subtitle = f"{len(runs)} in all"
+    more = f"{len(runs)} in all · " if len(runs) > RECENT else ""
+    card.border_subtitle = f"{more}history →"
     return card
 
 
