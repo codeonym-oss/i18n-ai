@@ -1,15 +1,18 @@
 """Tab completion of an `i18n-ai` line, from the command tree itself: the commands, their
-options and the choices of an option, so it never drifts from the CLI."""
+options and the choices of an option, so it never drifts from the CLI; and after an option or
+an argument, i18n-ai's own values, by the parameter's name (see `values`)."""
 
 import enum
 import re
+import shlex
 from collections.abc import Iterable, Iterator
 from typing import Any
 
 from prompt_toolkit.completion import CompleteEvent, Completer, Completion
 from prompt_toolkit.document import Document
 
-from .words import split_words
+from .values import Value, Values, paths
+from .words import split_words, unquote
 
 # Typer's Click objects carry no type hints of their own.
 Command = Any
@@ -22,6 +25,9 @@ WORDS = {
     "clear": "Clear the screen",
     "exit": "Leave the shell (or Ctrl+D)",
 }
+# Which values complete which parameter, by its name
+LOCALES = {"targets", "source"}
+PATHS = {"path", "output"}
 # Typer adds these to the root; they mean nothing at a prompt.
 _NOT_HERE = {"install_completion", "show_completion", "help", "version"}
 
@@ -63,8 +69,9 @@ def short_help(text: str | None) -> str:
 class ShellCompleter(Completer):
     """Completes the line before the cursor: a command, a sub-command, an option or a choice."""
 
-    def __init__(self, root: Command) -> None:
+    def __init__(self, root: Command, values: Values | None = None) -> None:
         self.root = root
+        self.sources = values
 
     def get_completions(
         self, document: Document, complete_event: CompleteEvent
@@ -142,6 +149,27 @@ class ShellCompleter(Completer):
         for value in choices(param):
             if value.startswith(current):
                 yield Completion(value, -len(current))
+        name = param.name or ""
+        typed = unquote(current)
+        if name in PATHS:
+            yield from _offer(paths(typed), current, typed)
+        if self.sources is None:
+            return
+        if name in LOCALES:
+            # `-t fr,de`: the locale after the last comma
+            before, comma, last = typed.rpartition(",")
+            yield from _offer(self.sources.locales(), current, last, before + comma)
+        elif name == "preset":
+            yield from _offer(self.sources.presets(), current, typed)
+        elif name == "provider":
+            yield from _offer(self.sources.providers(), current, typed)
+        elif name == "model":
+            provider, colon, model = typed.partition(":")
+            if not colon:
+                providers = (Value(f"{v.text}:", v.meta) for v in self.sources.providers())
+                yield from _offer(tuple(providers), current, typed)
+            else:
+                yield from _offer(self.sources.models(provider), current, model, provider + colon)
 
     def _options(self, command: Command, current: str) -> Iterator[Completion]:
         for param in _params(command):
@@ -154,3 +182,15 @@ class ShellCompleter(Completer):
                 names = [n for n in (*param.opts, *param.secondary_opts) if n.startswith(current)]
             for name in names:
                 yield Completion(name, -len(current), display_meta=short_help(param.help))
+
+
+def _offer(
+    values: Iterable[Value], current: str, typed: str, before: str = ""
+) -> Iterator[Completion]:
+    """The values starting with `typed`, each replacing the word under the cursor with `before`
+    and the value, quoted when it holds a space."""
+    for value in values:
+        if value.text.lower().startswith(typed.lower()):
+            text = before + value.text
+            shown = shlex.quote(text) if re.search(r"[\s'\"]", text) else text
+            yield Completion(shown, -len(current), display=value.text, display_meta=value.meta)
