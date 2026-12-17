@@ -1,2 +1,3 @@
 - 2026-12-17: grilled (decisions 001–004, self-answered as the person asked), drafted the story and its two tickets.
 - 2026-12-17: #34's description replaced by draft.md; tickets tracked.
+- 2026-12-17: done.
