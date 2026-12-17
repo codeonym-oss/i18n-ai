@@ -39,14 +39,16 @@ from .providers import ProvidersScreen
 from .refusals import REFUSALS
 from .review import ReviewScreen
 from .run import RunScreen
+from .settings import SettingsScreen
 from .setup import SetupScreen
 from .trees import Trees, find_trees
 
 
 class I18nAiApp(App[None]):
-    """Five sections, each a mode with its own screens: Home, the tree at a glance; Run, the
+    """Six sections, each a mode with its own screens: Home, the tree at a glance; Run, the
     setup, its plan and the run; Review, the fallbacks of a tree; Providers, the models' providers
-    and their keys; History, the runs made in the project."""
+    and their keys; History, the runs made in the project; Settings, the run defaults, the theme
+    and where i18n-ai keeps what it remembers."""
 
     TITLE = "i18n-ai"
     CSS_PATH = "aurora.tcss"
@@ -66,6 +68,7 @@ class I18nAiApp(App[None]):
             self.register_theme(theme)
         self._look = load_theme()
         self.theme = THEMES[self._look].name
+        self.settings = settings
         self.project = project
         self.progress = TuiProgress()
         self.trees = Trees()
@@ -91,6 +94,7 @@ class I18nAiApp(App[None]):
         self.add_mode("review", self._plain_review)
         self.add_mode("providers", lambda: ProvidersScreen(self._bootstrap.mediator))
         self.add_mode("history", HistoryScreen)
+        self.add_mode("settings", lambda: SettingsScreen(self.settings))
         await self.switch_mode("home")
 
     def watch_locale_tree(self, tree: str | None) -> None:
@@ -168,17 +172,29 @@ class I18nAiApp(App[None]):
     def action_new_run(self) -> None:
         self.switch_mode("run")
 
+    @property
+    def look(self) -> str:
+        """The theme in use, by its name in `runtime.theme`."""
+        return self._look
+
+    def use_theme(self, name: str) -> None:
+        """`name`'s theme, from now on."""
+        self._look = name
+        self.theme = THEMES[name].name
+        save_theme(name)
+
     def action_look(self) -> None:
         """The other theme, from now on."""
-        self._look = "light" if self._look == "dark" else "dark"
-        self.theme = THEMES[self._look].name
-        save_theme(self._look)
+        self.use_theme("light" if self._look == "dark" else "dark")
 
     def action_providers(self) -> None:
         self.switch_mode("providers")
 
     def action_history(self) -> None:
         self.switch_mode("history")
+
+    def action_settings(self) -> None:
+        self.switch_mode("settings")
 
     def action_review(self) -> None:
         if self.current_mode != "review" and self.locale_tree is not None:
@@ -296,6 +312,7 @@ _SECTIONS = {
     "review": ("The tree's fallbacks", "v"),
     "providers": ("Install providers, give their keys", ""),
     "history": ("The runs made here", ""),
+    "settings": ("Run defaults, theme, where things are kept", ""),
 }
 
 

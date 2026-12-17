@@ -37,3 +37,21 @@ def test_an_invalid_setting_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(ValidationError):
         build_settings()
+
+
+def test_each_default_knows_where_it_came_from(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / ".env").write_text("I18N_AI_MODEL=ollama:qwen2.5:7b\nI18N_AI_BATCH_SIZE=10\n")
+    monkeypatch.setenv("I18N_AI_BATCH_SIZE", "20")
+    monkeypatch.setenv("I18N_AI_CONCURRENCY", "4")
+
+    settings = build_settings()
+
+    assert settings.sources == {
+        "model": ".env",
+        "batch_size": "environment",
+        "concurrency": "environment",
+        "max_attempts": "default",
+    }
+    assert settings.generation.batch_size == 20

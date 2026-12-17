@@ -264,6 +264,25 @@ async def test_history(isolated: Path, snap: Snap, size: tuple[int, int]) -> Non
     await snap(tui(isolated), size, to_history)
 
 
+async def to_settings(pilot: Pilot[None]) -> None:
+    await pilot.press("ctrl+p")
+    await settle(pilot)
+    await pilot.press(*"settings", "enter")
+    await settle(pilot)
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["160x45", "80x24"])
+async def test_settings(
+    isolated: Path, snap: Snap, size: tuple[int, int], state: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With a model from the environment and a run kept; the state directory under a home of
+    its own, so that the picture shows the same path on every machine."""
+    for home in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(home, str(state.parent))
+    await ran(*runs())
+    await snap(tui(isolated, model="openai:gpt-4o-mini"), size, to_settings)
+
+
 async def to_home(pilot: Pilot[None]) -> None:
     """Home as it opens."""
 

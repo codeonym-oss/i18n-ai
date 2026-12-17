@@ -19,8 +19,10 @@ from i18n_ai.di import Bootstrap, bootstrap
 from i18n_ai.domain.exports.locale import LocaleCode
 from i18n_ai.domain.exports.provider import ModelSpec
 from i18n_ai.runtime.config import GenerationConfig
-from i18n_ai.runtime.settings import Settings
+from i18n_ai.runtime.settings import GENERATION, Settings
 from support.fakes import FakeGateway, FakeModel
+
+DEFAULTS = Settings(generation=GenerationConfig(), sources=dict.fromkeys(GENERATION, "default"))
 
 
 class RecordingProgress(IGenerationProgress):
@@ -55,7 +57,7 @@ async def generate(mediator: Mediator, examples: Path) -> None:
 
 async def test_a_run_shows_on_the_progress_it_is_given(examples: Path) -> None:
     progress = RecordingProgress()
-    settings = Settings(generation=GenerationConfig())
+    settings = DEFAULTS
 
     async with Bootstrap(settings, Console(quiet=True), progress=progress) as app:
         await generate(app.mediator, examples)
@@ -68,7 +70,7 @@ async def test_a_run_shows_on_the_progress_it_is_given(examples: Path) -> None:
 
 async def test_the_progress_counts_the_jobs_a_skip_leaves(examples: Path) -> None:
     progress = RecordingProgress()
-    settings = Settings(generation=GenerationConfig())
+    settings = DEFAULTS
     tree = TreeRequest(examples / "i18next" / "locales" / "en")
     skip = frozenset({(PurePosixPath("common.json"), LocaleCode("de"))})
 
@@ -90,9 +92,7 @@ async def test_a_retry_shows_as_it_happens(fake_model: FakeGateway, examples: Pa
     fake_model.broken_first = {"app.welcome"}
     progress = RecordingProgress()
 
-    async with Bootstrap(
-        Settings(generation=GenerationConfig()), Console(quiet=True), progress
-    ) as app:
+    async with Bootstrap(DEFAULTS, Console(quiet=True), progress) as app:
         await generate(app.mediator, examples)
 
     assert JobRetrying("common.json", "fr", 1, 2, 3) in progress.seen
