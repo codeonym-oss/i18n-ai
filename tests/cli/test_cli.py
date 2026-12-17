@@ -179,6 +179,25 @@ def test_generate_writes_the_targets(examples: Path, gateway: FakeGateway) -> No
     assert not (locales / "de/meta.json").exists()
 
 
+def test_history_lists_the_runs_made_here(
+    examples: Path, gateway: FakeGateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(examples)
+    code, output = invoke("history")
+    assert code == 0
+    assert f"No runs yet in {posix(str(examples))}" in posix(output)
+
+    invoke("generate", "i18next/locales/en", "-t", "de,ar", "-m", "openai:fake-model", "-y")
+    invoke("generate", "i18next/locales/en", "-t", "fr", "-m", "openai:fake-model", "--dry-run")
+    code, output = invoke("history")
+
+    assert code == 0, output
+    (row,) = [line for line in output.splitlines() if "openai:fake-model" in line]
+    assert "generate" in row
+    assert "de ar" in row
+    assert "4 written" in row
+
+
 def test_declining_writes_nothing(examples: Path, gateway: FakeGateway) -> None:
     locales = examples / "i18next/locales"
 

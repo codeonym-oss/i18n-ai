@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
 from mediary.cqrs import CommandHandler, command_handler
@@ -14,8 +15,12 @@ from .....ports.locale import (
     IFallbackRecord,
     ILocaleStore,
     ILocaleTreeScanner,
+    IRunHistory,
     ITranslationEngine,
     RecordedFallback,
+    RunFile,
+    RunKind,
+    RunRecord,
 )
 from .....ports.progress import FileResult
 from .....ports.provider import IProviderCatalog
@@ -29,7 +34,8 @@ _Place = tuple[PurePosixPath, str | None]
 @command_handler
 class RetryFallbacksCommandHandler(CommandHandler[RetryFallbacksCommand, GenerationReceipt]):
     """Give the engine each chosen message's file and target, with the target's document
-    without the chosen messages: the engine translates those, and reuses the rest."""
+    without the chosen messages: the engine translates those, and reuses the rest. The retry goes
+    to the history."""
 
     def __init__(
         self,
@@ -38,12 +44,14 @@ class RetryFallbacksCommandHandler(CommandHandler[RetryFallbacksCommand, Generat
         engine: ITranslationEngine,
         providers: IProviderCatalog,
         fallbacks: IFallbackRecord,
+        history: IRunHistory,
     ) -> None:
         self._scanner = scanner
         self._store = store
         self._engine = engine
         self._providers = providers
         self._fallbacks = fallbacks
+        self._history = history
 
     async def handle(self, command: RetryFallbacksCommand) -> GenerationReceipt:
         options = command.options
@@ -106,6 +114,7 @@ class RetryFallbacksCommandHandler(CommandHandler[RetryFallbacksCommand, Generat
             skip=skip,
         )
         recorded = await self._fallbacks.read(directory)
+        started = datetime.now(UTC)
         results: list[FileResult] = []
         retried: dict[_Place, set[KeyPath]] = {}
         entries: list[RecordedFallback] = []
@@ -129,5 +138,18 @@ class RetryFallbacksCommandHandler(CommandHandler[RetryFallbacksCommand, Generat
                     if entry.path not in retried.get(entry.target, set())
                 ]
                 await self._fallbacks.write(directory, tuple(kept + entries))
+            await self._history.append(
+                RunRecord(
+                    kind=RunKind.RETRY,
+                    started=started,
+                    finished=datetime.now(UTC),
+                    tree=str(command.tree.path),
+                    source=tree.source.value,
+                    targets=tuple(target.value for target in targets),
+                    model=model.spec,
+                    files=tuple(RunFile.of(result) for result in results),
+                    fallbacks=len(entries),
+                )
+            )
 
         return GenerationReceipt(model=model.spec, results=tuple(results))
