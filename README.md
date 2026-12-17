@@ -64,6 +64,7 @@ i18n-ai auth logout openai       # or --all
 ```sh
 i18n-ai                                          # the TUI: a form, a plan, the run, its receipt
 i18n-ai generate                                 # the prompts: asks for what it needs
+i18n-ai shell                                    # every command at a prompt, with completion
 i18n-ai scan -t fr,ar                            # the precheck alone, in the preset's tree
 i18n-ai scan locales/en -t fr,ar                 # or in the one named
 i18n-ai generate locales/en -t fr -t pt-BR -m anthropic:claude-sonnet-4-5

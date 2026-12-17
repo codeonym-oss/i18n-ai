@@ -1,0 +1,4 @@
+- 2026-12-17: drafted by the story's global pass.
+- 2026-12-17: tracked as GH-102 (#102).
+- 2026-12-17: ticket pass: impl.md written; status planned.
+- 2026-12-17: meta.md: in review, #105 (history/2026-12-17_1235_meta.md).

@@ -14,6 +14,7 @@ from .handlers.history import history
 from .handlers.presets import presets
 from .handlers.providers import providers
 from .handlers.scan import scan
+from .handlers.shell import shell
 from .handlers.tui import tui
 
 app = typer.Typer(
@@ -25,6 +26,7 @@ app = typer.Typer(
     pretty_exceptions_show_locals=False,
 )
 app.command("tui")(tui)
+app.command("shell")(shell)
 app.command("scan")(scan)
 app.command("generate")(generate)
 app.command("presets")(presets)

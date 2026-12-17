@@ -15,6 +15,15 @@ turns off (`Space`, `r`, `c`). `Ctrl+R` again runs it, each cell live, retries i
 shows its receipt and the `generate` command that repeats it; `b` goes back, `q` quits, `Ctrl+P`
 opens the palette (`>` commands, `@` locales, `#` files). See [Getting started](../guide/getting-started.md).
 
+## `i18n-ai shell`
+
+Every command at a prompt, without its `i18n-ai` prefix, run in this process so each starts at
+once: `scan locales/en -t fr`, then `generate locales/en -t fr --dry-run`. `Tab` completes the
+commands, their options and an option's choices, with their help beside them; `→` takes the grey
+suggestion from history. `help` lists the commands (`help generate` for one), `clear` clears the
+screen, `exit` or `Ctrl+D` leaves, `Ctrl+C` clears the line. A command that fails ends, not the
+shell. History is kept in i18n-ai's state directory (`shell_history`). It needs a terminal.
+
 ## `i18n-ai scan [PATH]`
 
 The precheck alone: the tree, its source files and whether each qualifies, and what each target

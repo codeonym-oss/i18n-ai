@@ -109,6 +109,17 @@ alone, and not even that when `I18N_AI_MODEL` is set. The answers are remembered
 offered as the defaults next time. Nothing is asked with `--no-input`, on CI (`CI=true`), or when
 the input or output is not a terminal: a missing path or target is then an error, as in a script.
 
+### The shell
+
+`i18n-ai shell` runs the commands at a prompt, with `Tab` completion and history, for when you
+run several in a row:
+
+```text
+i18n-ai> scan locales/en -t fr
+i18n-ai> generate locales/en -t fr --dry-run
+i18n-ai> exit
+```
+
 ## Credentials
 
 The provider reads its key from its usual environment variable: `OPENAI_API_KEY`,
