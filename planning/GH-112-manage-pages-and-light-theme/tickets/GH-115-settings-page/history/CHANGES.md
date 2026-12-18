@@ -1,3 +1,4 @@
 - 2026-12-17: drafted by the story's global pass.
 - 2026-12-17: tracked as GH-115 (#115).
 - 2026-12-17: ticket pass done (decisions 001-002, impl.md); status planned, then building on feat/115-settings-page.
+- 2026-12-18: done, merged in #123.
