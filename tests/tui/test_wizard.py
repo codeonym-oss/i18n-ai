@@ -139,14 +139,14 @@ async def test_the_filters_and_the_cap(isolated: Path) -> None:
         await running(pilot)
         screen = app.screen
         assert len(cards(pilot)) == 24
-        assert str(screen.query_one("#more", Static).content) == "+298 more · type to narrow"
+        assert str(screen.query_one("#more", Static).content) == "+317 more · type to narrow"
         assert str(screen.query_one("#filter-tree", Static).content) == "In the tree · 1"
 
         await pilot.click("#filter-rtl")
         await settle(pilot)
-        assert len(cards(pilot)) == 22
+        assert len(cards(pilot)) == 24
         assert {card.direction for card in cards(pilot)} == {"RTL"}
-        assert not screen.query_one("#more").display
+        assert str(screen.query_one("#more", Static).content) == "+1 more · type to narrow"
 
         await pilot.click("#filter-picked")
         await settle(pilot)
