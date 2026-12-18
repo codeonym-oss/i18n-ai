@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.1](https://github.com/codeonym-oss/i18n-ai/compare/v0.5.0...v0.5.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* keep a test's notices until it reads them, on a slow runner too ([#134](https://github.com/codeonym-oss/i18n-ai/issues/134)) ([#135](https://github.com/codeonym-oss/i18n-ai/issues/135)) ([134420a](https://github.com/codeonym-oss/i18n-ai/commit/134420a02877a6de08e049e670e9ac355eb12728))
+
+
+### Documentation
+
+* mark the Settings page and the manage-pages story done ([#115](https://github.com/codeonym-oss/i18n-ai/issues/115)) ([#133](https://github.com/codeonym-oss/i18n-ai/issues/133)) ([674d11f](https://github.com/codeonym-oss/i18n-ai/commit/674d11ff00e923271dcbf5658358e41c86c0b78e))
+
+
+### Build
+
+* **deps-dev:** bump the dev-tools group across 1 directory with 4 updates ([#125](https://github.com/codeonym-oss/i18n-ai/issues/125)) ([6dba9da](https://github.com/codeonym-oss/i18n-ai/commit/6dba9da75a0dd7a609e23e6dd21f848c45e0ba0c))
+* **deps:** bump babel from 2.18.0 to 2.19.0 ([#129](https://github.com/codeonym-oss/i18n-ai/issues/129)) ([c91406a](https://github.com/codeonym-oss/i18n-ai/commit/c91406a74867a31bd95359e73923a788c5bd162c))
+* **deps:** bump httpx from 0.28.1 to 0.29.0 ([#126](https://github.com/codeonym-oss/i18n-ai/issues/126)) ([59576a8](https://github.com/codeonym-oss/i18n-ai/commit/59576a804a003ba471c17aa7add9a7215965bf86))
+* **deps:** bump langchain from 1.5.2 to 1.6.0 ([#127](https://github.com/codeonym-oss/i18n-ai/issues/127)) ([e61b881](https://github.com/codeonym-oss/i18n-ai/commit/e61b881bd6b0428941d7b9f9100c0355b7591256))
+
 ## [0.5.0](https://github.com/codeonym-oss/i18n-ai/compare/v0.4.1...v0.5.0) (2026-12-17)
 
 
