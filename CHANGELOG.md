@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.0](https://github.com/codeonym-oss/i18n-ai/compare/v0.4.1...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* add a light theme, picked from the palette and remembered ([#114](https://github.com/codeonym-oss/i18n-ai/issues/114)) ([#121](https://github.com/codeonym-oss/i18n-ai/issues/121)) ([a4b6d99](https://github.com/codeonym-oss/i18n-ai/commit/a4b6d9996869c4d98e239f3e5846b639272a96b1))
+* complete locales, paths, presets and models in the shell ([#103](https://github.com/codeonym-oss/i18n-ai/issues/103)) ([#119](https://github.com/codeonym-oss/i18n-ai/issues/119)) ([6599d8f](https://github.com/codeonym-oss/i18n-ai/commit/6599d8f438da9a91d41e4f8fdcc5fa5204a8f05e))
+* install providers and give their keys from a Providers page ([#113](https://github.com/codeonym-oss/i18n-ai/issues/113)) ([#117](https://github.com/codeonym-oss/i18n-ai/issues/117)) ([cdf537d](https://github.com/codeonym-oss/i18n-ai/commit/cdf537d1f3c39f86ad23b2398f5c633e00402fac))
+* list the project's runs on a History page ([#109](https://github.com/codeonym-oss/i18n-ai/issues/109)) ([#120](https://github.com/codeonym-oss/i18n-ai/issues/120)) ([68418c4](https://github.com/codeonym-oss/i18n-ai/commit/68418c4aed7aa310f2f3ca67be0621655a0585bb))
+* record every run, and list them with i18n-ai history ([#107](https://github.com/codeonym-oss/i18n-ai/issues/107)) ([#116](https://github.com/codeonym-oss/i18n-ai/issues/116)) ([8daeb92](https://github.com/codeonym-oss/i18n-ai/commit/8daeb92b091be193417e077ca4ed85b2022252d6))
+* run every command at a prompt with i18n-ai shell ([#102](https://github.com/codeonym-oss/i18n-ai/issues/102)) ([#105](https://github.com/codeonym-oss/i18n-ai/issues/105)) ([2689ebc](https://github.com/codeonym-oss/i18n-ai/commit/2689ebcf225b12834394e969e42cdd5b8d1bf86f))
+* show the recent runs and the last run's trend on Home ([#108](https://github.com/codeonym-oss/i18n-ai/issues/108)) ([#118](https://github.com/codeonym-oss/i18n-ai/issues/118)) ([90c2c34](https://github.com/codeonym-oss/i18n-ai/commit/90c2c340556a84de85ec383a5a1199e37c369c31))
+* show the run defaults, the theme and the state directory on a Settings page ([#115](https://github.com/codeonym-oss/i18n-ai/issues/115)) ([#123](https://github.com/codeonym-oss/i18n-ai/issues/123)) ([47526d7](https://github.com/codeonym-oss/i18n-ai/commit/47526d7635602e8ef4625ddd869da9f02c7f9318))
+* show the time left and the pace while a run goes ([#110](https://github.com/codeonym-oss/i18n-ai/issues/110)) ([#122](https://github.com/codeonym-oss/i18n-ai/issues/122)) ([dddbbc6](https://github.com/codeonym-oss/i18n-ai/commit/dddbbc6d112f73f6dc224083ce9cf0b4b2c4a93b))
+
+
+### Build
+
+* refresh the dependencies and clear the security alerts ([#101](https://github.com/codeonym-oss/i18n-ai/issues/101)) ([#104](https://github.com/codeonym-oss/i18n-ai/issues/104)) ([9c13664](https://github.com/codeonym-oss/i18n-ai/commit/9c13664c915ef2518d593b3c66a513337f2273d3))
+
 ## [0.4.1](https://github.com/codeonym-oss/i18n-ai/compare/v0.4.0...v0.4.1) (2026-11-19)
 
 
