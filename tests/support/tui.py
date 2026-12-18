@@ -54,7 +54,10 @@ def tui(project: Path, model: str | None = None, attempts: int = 3) -> I18nAiApp
             **({"max_attempts": "environment"} if attempts != 3 else {}),
         },
     )
-    return I18nAiApp(settings, project)
+    app = I18nAiApp(settings, project)
+    # A notice stays for the whole test, so a slow runner reads it before Textual drops it
+    app.NOTIFICATION_TIMEOUT = 3600
+    return app
 
 
 def _widgets(pilot: Pilot[None]) -> tuple[int, ...] | None:
